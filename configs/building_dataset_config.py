@@ -35,7 +35,7 @@ BUILDING_DATASET_CONFIGS = {
         "target_prompts": ["building"],
         "background_prompts": ["ground", "road", "forest", "bare land"],
         "confidence_threshold": 0.3,
-        "change_threshold": 0.45,
-        "area_threshold": 20
+        "change_threshold": 0.5,
+        "area_threshold": 1
     },
 }
