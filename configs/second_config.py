@@ -45,8 +45,8 @@ SECOND_DATASET_CONFIGS = {
     },
 
     "playground": {
-        "target_prompts": ["building"],
-        "background_prompts": ["ground", "road", "forest", "bare land", "cropland"],
+        "target_prompts": ["playground", "football field", "basketball court"],
+        "background_prompts": [],
         "confidence_threshold": 0.2,
         "change_threshold": 0.2,
         "area_threshold": 1,
