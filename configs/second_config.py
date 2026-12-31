@@ -12,7 +12,7 @@ SECOND_DATASET_CONFIGS = {
         "target_prompts": ["tree, forest"],
         "background_prompts": [],
         "confidence_threshold": 0.3,
-        "change_threshold": 0.35,
+        "change_threshold": 0.1,
         "area_threshold": 100,
         "label_color": (0, 255, 0), # BGR format
     },
@@ -21,7 +21,7 @@ SECOND_DATASET_CONFIGS = {
         "target_prompts": ["water, lake, pond"],
         "background_prompts": [],
         "confidence_threshold": 0.3,
-        "change_threshold": 0.4,
+        "change_threshold": 0.1,
         "area_threshold": 1,
         "label_color": (255, 0, 0), # BGR format
     },
@@ -29,7 +29,7 @@ SECOND_DATASET_CONFIGS = {
     "low_vegetation": {
         "target_prompts": ["low vegetation", "grass", "grassland"],
         "background_prompts": [],
-        "confidence_threshold": 0.2,
+        "confidence_threshold": 0.3,
         "change_threshold": 0.4,
         "area_threshold": 1,
         "label_color": (0, 128, 0), # BGR format
@@ -39,7 +39,7 @@ SECOND_DATASET_CONFIGS = {
         "target_prompts": ["ground", "bare land"],
         "background_prompts": [],
         "confidence_threshold": 0.3,
-        "change_threshold": 0.2,
+        "change_threshold": 0.25,
         "area_threshold": 1,
         "label_color": (128, 128, 128), # BGR format
     },
@@ -47,8 +47,8 @@ SECOND_DATASET_CONFIGS = {
     "playground": {
         "target_prompts": ["playground", "football field", "basketball court"],
         "background_prompts": [],
-        "confidence_threshold": 0.2,
-        "change_threshold": 0.2,
+        "confidence_threshold": 0.3,
+        "change_threshold": 0.6,
         "area_threshold": 1,
         "label_color": (0, 0, 255)
     },

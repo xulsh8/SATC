@@ -1,4 +1,4 @@
-python SATC_demo.py --data_name "LEVIR-CD" \
+python SATC_demo.py --data_name "LEVIR-CD_256" \
                     --img1_path "./sample/T1/1.png" \
                     --img2_path "./sample/T2/1.png"
 

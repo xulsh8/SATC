@@ -3,34 +3,23 @@ import argparse
 import cv2
 
 from SATC import SegmentTargetChange
-from configs.building_dataset_config import BUILDING_DATASET_CONFIGS
-from configs.second_config import SECOND_DATASET_CONFIGS
+from configs import add_dataset_arguments, get_config
 
-def get_config(data_name, type_name):
-    if data_name in BUILDING_DATASET_CONFIGS:
-        return BUILDING_DATASET_CONFIGS[data_name]
-    elif data_name == "SECOND":
-        if type_name not in SECOND_DATASET_CONFIGS:
-            raise ValueError(f"Unknown type: {type_name}")
-        return SECOND_DATASET_CONFIGS[type_name]
-    else:
-        raise ValueError(f"Unknown dataset: {data_name}")
 
 def main():
     parser = argparse.ArgumentParser(description='Change Detection Dataset Arguments')
-    # Add arguments
-    parser.add_argument('--data_name', type=str, default=None,
-                        choices=["LEVIR-CD", "WHU-CD", "BANDON", "S2Looking", "SECOND"])
-    parser.add_argument('--type_name', type=str, default=None,
-                        choices=["building", "tree", "water", "Low vegetation", "surface", "playground"])
-    parser.add_argument('--img1_path', type=str, default=None)
-    parser.add_argument('--img2_path', type=str, default=None)
+    add_dataset_arguments(parser)
+    parser.add_argument('--img1_path', type=str, required=True)
+    parser.add_argument('--img2_path', type=str, required=True)
 
     args = parser.parse_args()
     device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
     print(f"Current Device is {device}.")
 
-    cfg = get_config(args.data_name, args.type_name)
+    try:
+        cfg = get_config(args.data_name, args.type_name)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     bpe_path = "./assets/bpe_simple_vocab_16e6.txt.gz"
     checkpoint_path = "sam3/checkpoint/sam3.pt"

@@ -8,35 +8,24 @@ from utils import Evaluator, get_logger
 from tqdm import tqdm
 
 from SATC import SegmentTargetChange
-from configs.building_dataset_config import BUILDING_DATASET_CONFIGS
-from configs.second_config import SECOND_DATASET_CONFIGS
+from configs import add_dataset_arguments, get_config
 
-def get_config(data_name, type_name):
-    if data_name in BUILDING_DATASET_CONFIGS:
-        return BUILDING_DATASET_CONFIGS[data_name]
-    elif data_name == "SECOND":
-        if type_name not in SECOND_DATASET_CONFIGS:
-            raise ValueError(f"Unknown type: {type_name}")
-        return SECOND_DATASET_CONFIGS[type_name]
-    else:
-        raise ValueError(f"Unknown dataset: {data_name}")
 
 def main():
     parser = argparse.ArgumentParser(description='Change Detection Dataset Arguments')
-    # Add arguments
-    parser.add_argument('--data_name', type=str, default=None,
-                        choices=["LEVIR-CD", "WHU-CD", "BANDON", "S2Looking", "SECOND"])
-    parser.add_argument('--type_name', type=str, default=None,
-                        choices=["building", "tree", "water", "Low vegetation", "surface", "playground"])
-    parser.add_argument('--data_path', type=str, default=None)
-    parser.add_argument('--list_path', type=str, default=None)
-    parser.add_argument('--data_list', type=str, default=None)
+    add_dataset_arguments(parser)
+    parser.add_argument('--data_path', type=str, required=True)
+    parser.add_argument('--list_path', '--data_list', required=True)
+    parser.add_argument('--num_workers', type=int, default=0)
 
     args = parser.parse_args()
     device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
     print(f"Current Device is {device}.")
 
-    cfg = get_config(args.data_name, args.type_name)
+    try:
+        cfg = get_config(args.data_name, args.type_name)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     bpe_path = "./assets/bpe_simple_vocab_16e6.txt.gz"
     checkpoint_path = "sam3/checkpoint/sam3.pt"
@@ -52,18 +41,20 @@ def main():
     evaluator.reset()
 
     with open(args.list_path, "r") as f:
-        data_list = [data_name.strip() for data_name in f]
+        data_list = [name.strip() for name in f if name.strip()]
 
     if args.data_name == "SECOND":
         dataset = makeDatasetv2(args.data_path, data_list, target_color=cfg["label_color"])
     else:
         dataset = makeDataset(args.data_path, data_list)
-    dataloader = DataLoader(dataset, batch_size=1, num_workers=16, drop_last=False, shuffle=False)
+    dataloader = DataLoader(dataset, batch_size=1, num_workers=args.num_workers, drop_last=False, shuffle=False)
 
-    mask_save_path = f"./Visual_res/{args.data_name}/MaskRes"
-    if not os.path.exists(mask_save_path):
-        os.makedirs(mask_save_path, exist_ok=True)
-    logger = get_logger(f"./Visual_res/{args.data_name}/MetricRec.log")
+    output_dir = os.path.join("Visual_res", args.data_name)
+    if args.data_name == "SECOND":
+        output_dir = os.path.join(output_dir, args.type_name)
+    mask_save_path = os.path.join(output_dir, "MaskRes")
+    os.makedirs(mask_save_path, exist_ok=True)
+    logger = get_logger(os.path.join(output_dir, "MetricRec.log"))
 
     for iter, data in enumerate(tqdm(dataloader)):
         img1, img2, gt, data_idx = data
